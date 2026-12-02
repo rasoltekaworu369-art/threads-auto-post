@@ -50,6 +50,7 @@ RLOG="${PFX}reaction-log.csv"
 CONCEPT="${PFX}concept.md"
 IMPROVE="${PFX}improve.md"
 LIMIT_FILE="${PFX}本数.txt"
+SLOTS_FILE="${PFX}投稿枠.txt"   # 🆕 2026-12-02 投稿する時（時）の並び。1行目だけ読む
 
 # 🔴 未有効化のアカウントは、黙って飛ばしてよい（ALLOW_DORMANT=1 のときだけ）。
 #    スピは今までどおり大声で落ちる。Secret が消えたのを見逃すほうが危険だから。
@@ -74,4 +75,16 @@ acct_daily_limit() {
     [ -n "$n" ] || n=9
   fi
   printf '%s' "$n"
+}
+
+# 🆕 2026-12-02 ボス指示「1日3投稿」。投稿する枠（時）を ${SLOTS_FILE} の1行目で決める。
+#   ファイルが無ければ従来の9枠。queue の posts[i] は先頭から順にこの枠へ出る。
+#   🔴 本数.txt を減らすだけだと先頭の枠（06・08・10時）に詰まるので、枠も一緒に指定する。
+acct_slot_hours() {
+  local s=""
+  if [ -f "$SLOTS_FILE" ]; then
+    s="$(head -1 "$SLOTS_FILE" | tr -c '0-9 ' ' ' | tr -s ' ' | sed 's/^ //;s/ $//')"
+  fi
+  [ -n "$s" ] || s="06 08 10 12 14 16 18 20 22"
+  printf '%s' "$s"
 }

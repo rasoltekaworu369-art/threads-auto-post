@@ -33,7 +33,7 @@ echo "対象アカウント: ${ACCT}（${GENRE}）"
 #   ④ 06:00 より前は投稿しない。日付が変わったら前日分は追わない
 JST_H="$(TZ=Asia/Tokyo date +%H)"
 JST_M="$(TZ=Asia/Tokyo date +%M)"
-SLOT_HOURS="06 08 10 12 14 16 18 20 22"
+SLOT_HOURS="$(acct_slot_hours)"   # 🆕 2026-12-02 アカウントの 投稿枠.txt から（無ければ9枠）
 MIN_GAP_MIN="${MIN_GAP_MIN:-30}"
 TODAY_EARLY="$(TZ=Asia/Tokyo date +%F)"
 
