@@ -17,6 +17,7 @@
 #   4. 言い換え行×テーマ   : 3日空けて戻した言い換え行を、前と近いテーマで使っていないか
 #
 # 使い方:  python3 scripts/content_scan.py --list                 # 書く前: 直近7日の中身の一覧
+#          python3 scripts/content_scan.py --free                 # 書く前: 場面在庫のうち直近7日に未使用の場面
 #          python3 scripts/content_scan.py queue/2026-10-22.json   # 書いた後: 被りの検査
 # 戻り値:  0 = 被りなし / 1 = 被りあり（テーマか切り口を変える）
 import sys, json, re, glob, os, io
@@ -41,6 +42,24 @@ INV = "参照/言い換え在庫_%s.md" % GENRE
 #   だから題材(0.)を主にし、2-gram は保険にする。
 # 題材に書いてはいけない語（コンセプトそのもの。毎日出るので被りの判定に使えない）
 CORE = {"天秤", "重り", "引き寄せ", "お金", "願う", "願い", "強く願う", "東洋式", "西洋式", "降ろす", "神の天秤"}
+# 🆕 2026-12-05 ボス決定「テーマを1つに絞る」：固定したテーマの語は毎日出るので、題材の被りに数えない
+#   スピ=お金が残らない人／お金が流れ込む人のあるある / 恋愛=モテる男／モテない男のあるある
+if ACCT == "spi":
+    CORE |= {"あるある", "お金が残らない", "お金が流れ込む", "お金が残らない人", "お金が流れ込む人"}
+else:
+    CORE = {"あるある", "モテる", "モテない", "モテる男", "モテない男", "女性", "男", "恋愛", "非モテ"}
+SCENES = "参照/場面在庫_%s.md" % GENRE   # 🆕 2026-12-05 場面の在庫（題材が詰まらないための在庫）
+
+def scenes():
+    out = []
+    if os.path.exists(SCENES):
+        for ln in io.open(SCENES, encoding="utf-8"):
+            m = re.match(r"^- (.+?)\s*$", ln)
+            if m:
+                key = m.group(1).split("｜")[0].strip()
+                if key:
+                    out.append((key, m.group(1).strip()))
+    return out
 
 def grams(s):
     s = re.sub(r"[\s\"“”『』「」、。！？!?・／/()（）]", "", s or "")
@@ -84,6 +103,19 @@ def main():
             for p in load(f):
                 print(f"  {p['date']} {p['slot']}  {p['theme'][:34]}  [{p['kou']}] "
                       f"{' '.join(sorted(p['orig']))}  題材={'・'.join(p['topics'])}")
+        return 0
+    if len(sys.argv) > 1 and sys.argv[1] == "--free":
+        # 🆕 書く前に使う: 場面在庫のうち、直近7日の題材・テーマ・親投稿に出ていない場面だけを出す
+        seen = " ".join(p["theme"] + p["parent"] + " ".join(p["topics"])
+                        for f in files[-DAYS_BACK:] for p in load(f))
+        sc = scenes()
+        free = [line for key, line in sc if key not in seen]
+        print(f"場面在庫 {SCENES}: 全{len(sc)}件 / 直近7日に未使用 {len(free)}件")
+        print("🔴 選んだ場面は、題材の1個目に「｜」の左の語をそのまま書くこと")
+        for line in free:
+            print("  - " + line)
+        if len(free) < 21:
+            print(f"⚠️ 未使用が21件（3本×7日）を切った。{SCENES} の末尾に場面を足すこと")
         return 0
     target = sys.argv[1] if len(sys.argv) > 1 else files[-1]
     tbase = os.path.basename(target)
