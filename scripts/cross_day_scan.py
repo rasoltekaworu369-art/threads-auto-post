@@ -17,7 +17,7 @@ import sys, json, re, glob, os, collections
 #    ACCT を省略すると spi。そのとき PFX は空文字＝【従来と同じ置き場】になる。
 ACCT = os.environ.get("ACCT", "spi")
 PFX = "" if ACCT == "spi" else ACCT + "/"
-GENRE = "スピ" if ACCT == "spi" else "恋愛"
+GENRE = {"spi": "スピ", "josei": "女性恋愛"}.get(ACCT, "恋愛")
 
 
 # 端末のコードページに関係なく UTF-8 で出す（Windowsのcp932で文字化けするため）

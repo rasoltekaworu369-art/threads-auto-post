@@ -12,6 +12,7 @@
 |---|---|---|---|
 | `spi`（既定） | スピ | @zin888z | ✅ 稼働中（2026-10-18から） |
 | `renai` | 恋愛 | @zin258159 | 🔴 **未有効化**（Secret登録まで何もせず終わる → `運用/恋愛アカウントの有効化手順.md`） |
+| `josei` | 🆕 女性恋愛 | @zin.ren333 | 🅿️ 未有効化（2026-12-30 配線済み。→ `運用/女性恋愛アカウントの有効化手順.md`） |
 
 🔴 **`ACCT` を省略すると `spi`。そのとき置き場は従来とまったく同じ。**（既存の配線を壊さないための形）
 
@@ -71,6 +72,8 @@ scripts/acct_env.sh     🔴 対応表の機械読み版。全スクリプトが
 scripts/                post_next.sh / fetch_insights.sh / fetch_replies.sh / refresh_token.sh / *.py
 運用/                   Routine A と C に貼るプロンプト、セットアップ手順、恋愛の有効化手順
 .github/workflows/      投稿・計測・返信収集・トークン更新の定時実行（全部 matrix で2アカウント）
+
+josei/                  🆕 女性恋愛の可変データ（renai/ と同じ構成）
 
 🔴 **恋愛で使うファイルを探すときは、必ず `参照/アカウント対応表.md` で引く。推測で `renai/` を付けない。**
 ```
@@ -134,6 +137,7 @@ scripts/                post_next.sh / fetch_insights.sh / fetch_replies.sh / re
 |---|---|
 | GitHub Actions（スピ） | リポジトリの Secrets：`THREADS_USER_ID` / `THREADS_ACCESS_TOKEN` |
 | 🆕 GitHub Actions（恋愛） | `THREADS_USER_ID_RENAI` / `THREADS_ACCESS_TOKEN_RENAI` |
+| 🆕 GitHub Actions（女性恋愛） | `THREADS_USER_ID_JOSEI` / `THREADS_ACCESS_TOKEN_JOSEI` |
 | 共通 | `GH_PAT_FOR_SECRETS`（トークンの自動更新。無ければ生存確認だけ） |
 | Routine（Claude のクラウド） | 環境の **Network secrets**（`graph.threads.com` と `graph.threads.net` の両方に Bearer で注入。VM 内に鍵が残らない） |
 

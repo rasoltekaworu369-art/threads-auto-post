@@ -26,6 +26,10 @@ jobs:
             uid: THREADS_USER_ID_RENAI
             tok: THREADS_ACCESS_TOKEN_RENAI
             dormant: '1'             # 🔴 未有効化のあいだは何もせず終わる
+          - acct: josei              # 🆕 2026-12-30 女性向け恋愛
+            uid: THREADS_USER_ID_JOSEI
+            tok: THREADS_ACCESS_TOKEN_JOSEI
+            dormant: '1'
     steps:
       - uses: actions/checkout@v4
 
@@ -40,7 +44,7 @@ jobs:
         run: |
           git config user.name  "threads-bot"
           git config user.email "threads-bot@users.noreply.github.com"
-          git add 参照/読者の声_返信.jsonl 参照/読者の声_返信_恋愛.jsonl
+          git add 参照/読者の声_返信.jsonl 参照/読者の声_返信_恋愛.jsonl 参照/読者の声_返信_女性恋愛.jsonl
           git diff --staged --quiet && exit 0
           git commit -m "収集: ${{ matrix.acct }} $(TZ=Asia/Tokyo date +%F) 読者の返信"
           # 投稿ワークフローと push がぶつかることがあるので、取り込んでから押す

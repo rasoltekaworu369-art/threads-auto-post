@@ -29,6 +29,10 @@ jobs:
             uid: THREADS_USER_ID_RENAI
             tok: THREADS_ACCESS_TOKEN_RENAI
             dormant: '1'             # 🔴 未有効化のあいだは何もせず終わる
+          - acct: josei              # 🆕 2026-12-30 女性向け恋愛
+            uid: THREADS_USER_ID_JOSEI
+            tok: THREADS_ACCESS_TOKEN_JOSEI
+            dormant: '1'
     steps:
       - uses: actions/checkout@v4
 
@@ -44,7 +48,7 @@ jobs:
         run: |
           git config user.name  "threads-bot"
           git config user.email "threads-bot@users.noreply.github.com"
-          git add reaction-log.csv renai/reaction-log.csv
+          git add reaction-log.csv renai/reaction-log.csv josei/reaction-log.csv
           git diff --staged --quiet && exit 0
           git commit -m "計測: ${{ matrix.acct }} $(TZ=Asia/Tokyo date +%F)"
           git pull --rebase origin main && git push

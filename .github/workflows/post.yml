@@ -26,6 +26,11 @@ on:
         description: '1本だけ即時に投稿する（テスト用。時刻と間隔の門を無視）'
         type: boolean
         default: false
+      acct:
+        description: '即時投稿の対象（force のときだけ使う）'
+        type: choice
+        options: [all, spi, renai, josei]
+        default: all
 
 permissions:
   contents: write
@@ -44,6 +49,9 @@ jobs:
       THREADS_ACCESS_TOKEN_SPI: ${{ secrets.THREADS_ACCESS_TOKEN }}
       THREADS_USER_ID_RENAI: ${{ secrets.THREADS_USER_ID_RENAI }}
       THREADS_ACCESS_TOKEN_RENAI: ${{ secrets.THREADS_ACCESS_TOKEN_RENAI }}
+      THREADS_USER_ID_JOSEI: ${{ secrets.THREADS_USER_ID_JOSEI }}
+      THREADS_ACCESS_TOKEN_JOSEI: ${{ secrets.THREADS_ACCESS_TOKEN_JOSEI }}
+      ONLY_ACCT: ${{ inputs.acct }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -53,15 +61,20 @@ jobs:
         run: |
           git config user.name  "threads-bot"
           git config user.email "threads-bot@users.noreply.github.com"
-          for a in spi renai; do
-            if [ "$a" = spi ]; then U="$THREADS_USER_ID_SPI"; T="$THREADS_ACCESS_TOKEN_SPI"; D=""; else U="$THREADS_USER_ID_RENAI"; T="$THREADS_ACCESS_TOKEN_RENAI"; D=1; fi
+          for a in spi renai josei; do
+            if [ "${ONLY_ACCT:-all}" != all ] && [ "$ONLY_ACCT" != "$a" ]; then continue; fi
+            case "$a" in
+              spi)   U="$THREADS_USER_ID_SPI";   T="$THREADS_ACCESS_TOKEN_SPI";   D="" ;;
+              renai) U="$THREADS_USER_ID_RENAI"; T="$THREADS_ACCESS_TOKEN_RENAI"; D=1 ;;
+              josei) U="$THREADS_USER_ID_JOSEI"; T="$THREADS_ACCESS_TOKEN_JOSEI"; D=1 ;;
+            esac
             ACCT=$a ALLOW_DORMANT=$D THREADS_USER_ID="$U" THREADS_ACCESS_TOKEN="$T" FORCE_POST=1 bash scripts/post_next.sh || true
           done
-          git add posted/ renai/posted/
+          git add posted/ renai/posted/ josei/posted/
           git diff --staged --quiet && exit 0
           git commit -m "記録: 手動 $(TZ=Asia/Tokyo date +'%F %H:%M') の投稿"
           git pull --rebase origin main && git push
 
-      - name: 常駐して予定時刻に投稿（spi → renai）
+      - name: 常駐して予定時刻に投稿（spi → renai → josei）
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.force) }}
         run: bash scripts/post_loop.sh

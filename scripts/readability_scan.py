@@ -47,6 +47,17 @@ def _parent_origin():
     return out
 
 PARENT_ORIGIN = _parent_origin()
+# 🆕 2026-12-30 女性恋愛だけの言葉の門。josei/concept.md §5 の機械読み版（🔴 片方だけ直さない）
+JOSEI_NG = [
+    ("人格を下げる語", re.compile(r"都合のいい女だ|安い女|重い女|軽い女|価値がない女|いい女に育て|尻軽|ビッチ")),
+    ("聞き飽きた説教", re.compile(r"自分を大切に|自分を大事に|(そんな|その)男.{0,6}(やめな|別れな)|目を覚ま")),
+    ("性的な描写", re.compile(r"セックス|挿入|前戯|抱かれ|ベッドの中|裸|SEX", re.I)),
+    ("駆け引き・操作", re.compile(r"沼らせ|依存させ|嫉妬させ|追わせる(方法|技)|既読無視(し|を)")),
+    ("効果の保証", re.compile(r"必ず|絶対|100%|100％|誰でも|本命になれます|彼女になれます|付き合えます")),
+    ("男性向けの語", re.compile(r"非モテ|モテない男|俺様|口説")),
+    ("男全員への断定", re.compile(r"男は全員|すべての男|男はみんな")),
+    ("一人称", re.compile(r"(?<![「『])俺は")),
+]
 BRIDGE = re.compile(r"^(.*。)([^。]{1,10}[、,]+)$")   # 「〜考えられない。それが、」
 
 def main():
@@ -77,6 +88,12 @@ def main():
             bad.append((s, "親", "%d字 > %d字。短く切る" % (len(head), PARENT_MAX)))
         if head.count("、") > COMMA_MAX:
             bad.append((s, "親", "読点%d個。1文が長い" % head.count("、")))
+        if ACCT == "josei":
+            for i, r in enumerate(t, 1):
+                for name, pat in JOSEI_NG:
+                    g = pat.search(r)
+                    if g:
+                        bad.append((s, "%d段目" % i, "%s「%s」（josei/concept.md §5）" % (name, g.group(0))))
         n = len(t) - 1
         if not REPLIES[0] <= n <= REPLIES[1]:
             bad.append((s, "ツリー", "セルフリプ%d本(%d〜%d本)" % (n, *REPLIES)))

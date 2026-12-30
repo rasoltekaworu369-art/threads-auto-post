@@ -40,7 +40,7 @@ except Exception:
 #    ACCT を省略すると spi。そのとき PFX は空文字＝【従来と同じ置き場】になる。
 ACCT = os.environ.get("ACCT", "spi")
 PFX = "" if ACCT == "spi" else ACCT + "/"
-GENRE = "スピ" if ACCT == "spi" else "恋愛"
+GENRE = {"spi": "スピ", "josei": "女性恋愛"}.get(ACCT, "恋愛")
 OUT = "参照/言い換え在庫_%s.md" % GENRE
 
 # ── 出典として認めるもの ───────────────────────────────────────────
@@ -170,6 +170,8 @@ def strip_decor(s):
 def sources(src_root):
     found = []
     pattern = os.path.join(src_root, ".claude/skills/ozunu/お手本/*.md")
+    if ACCT == "josei":
+        pattern = ""   # 🔴 お手本は男性向けの恋愛なので、女性恋愛の出典にしない
     for f in sorted(glob.glob(pattern)):
         if not BOSS_NAME.search(os.path.basename(f)):
             continue
@@ -177,13 +179,13 @@ def sources(src_root):
             found.append(f)
     # リポジトリ内のボス実物の抽出版も出典に含める
     for f in (["参照/お手本_無料部分_東洋式の引き寄せ.md", "参照/お手本_Threads_スピ.md"]
-              if ACCT == "spi" else ["参照/お手本_無料部分_恋愛デートの台本.md",
+              if ACCT == "spi" else [] if ACCT == "josei" else ["参照/お手本_無料部分_恋愛デートの台本.md",
                                      "参照/お手本_Threads_恋愛.md"]):
         if os.path.exists(f):
             found.append(f)
     # 🔴 2026-10-21 追加: ボスが置いた原稿と、週末の音声メモの文字起こし。
     #    ボス本人が置く場所なので名前の印は問わない。ジャンルだけは中身で判定する（恋愛・副業を落とす）
-    MANU = "参照/ボス原稿" if ACCT == "spi" else "参照/ボス原稿_恋愛"
+    MANU = "参照/ボス原稿" if ACCT == "spi" else "参照/ボス原稿_" + GENRE   # 🔴 女性恋愛は、男性向けの原稿から採らない
     for f in sorted(glob.glob(MANU + "/*.md") + glob.glob(MANU + "/*.txt")):
         if os.path.basename(f).startswith("README"):
             continue

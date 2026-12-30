@@ -24,6 +24,10 @@ jobs:
             uid: THREADS_USER_ID_RENAI
             tok: THREADS_ACCESS_TOKEN_RENAI
             dormant: '1'             # 🔴 未有効化のあいだは何もせず終わる
+          - acct: josei              # 🆕 2026-12-30 女性向け恋愛
+            uid: THREADS_USER_ID_JOSEI
+            tok: THREADS_ACCESS_TOKEN_JOSEI
+            dormant: '1'
     steps:
       - uses: actions/checkout@v4
       - name: 長期トークンを更新（${{ matrix.acct }}）

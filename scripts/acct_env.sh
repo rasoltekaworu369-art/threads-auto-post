@@ -38,6 +38,17 @@ case "$ACCT" in
     RECENT="renai/直近の型.md"
     DEFAULT_TOPIC="恋愛"
     ;;
+  josei)                                    # 🆕 2026-12-30 女性向け恋愛（@zin.ren333）
+    PFX="josei/"
+    GENRE="女性恋愛"
+    MIHON="参照/お手本_Threads_恋愛.md"      # リズムだけ共用。男性向けの言葉は写さない（josei/concept.md §6）
+    ORIGIN="参照/オリジン在庫_女性恋愛.md"
+    INV="参照/言い換え在庫_女性恋愛.md"
+    MANU_DIR="参照/ボス原稿_女性恋愛"
+    REPLIES="参照/読者の声_返信_女性恋愛.jsonl"
+    RECENT="josei/直近の型.md"
+    DEFAULT_TOPIC="大人の恋愛"
+    ;;
   *)
     echo "::error::未知のアカウント: ${ACCT}（参照/アカウント対応表.md を見ること）" >&2
     exit 1

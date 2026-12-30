@@ -11,6 +11,7 @@
 #
 # 必要な環境変数:
 #   THREADS_USER_ID_SPI / THREADS_ACCESS_TOKEN_SPI / THREADS_USER_ID_RENAI / THREADS_ACCESS_TOKEN_RENAI
+#   THREADS_USER_ID_JOSEI / THREADS_ACCESS_TOKEN_JOSEI（🆕 女性恋愛。未登録なら何もしない）
 #   GH_TOKEN（後継の起動用。無ければ後継は起動せず cron に任せる）
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -24,7 +25,7 @@ git config user.email "threads-bot@users.noreply.github.com"
 
 commit_push() {
   local acct="$1"
-  git add posted/ renai/posted/ 2>/dev/null || true
+  git add posted/ renai/posted/ josei/posted/ 2>/dev/null || true
   git diff --staged --quiet && return 0
   git commit -q -m "記録: ${acct} $(TZ=Asia/Tokyo date +'%F %H:%M') の投稿"
   for i in 1 2 3 4 5; do
@@ -47,6 +48,7 @@ while :; do
   git pull -q --rebase origin main || true
   run_acct spi   "${THREADS_USER_ID_SPI:-}"   "${THREADS_ACCESS_TOKEN_SPI:-}"   ""
   run_acct renai "${THREADS_USER_ID_RENAI:-}" "${THREADS_ACCESS_TOKEN_RENAI:-}" "1"
+  run_acct josei "${THREADS_USER_ID_JOSEI:-}" "${THREADS_ACCESS_TOKEN_JOSEI:-}" "1"
 
   NOW=$(date +%s)
   [ "$NOW" -ge "$END" ] && break
